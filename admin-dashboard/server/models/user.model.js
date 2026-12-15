@@ -26,18 +26,16 @@ const userSchema = new mongoose.Schema({
 });
 
 userSchema.pre("save", async function (next) {
-  console.log("userSchema Middleware");
   const user = this;
   if (!user.isModified("password")) {
-    next();
-  } else {
-    try {
-      const saltRound = await bcrypt.genSalt(10);
-      const hash_password = await bcrypt.hash(user.password, saltRound);
-      user.password = hash_password;
-    } catch (error) {
-      console.log(error);
-    }
+    return next();
+  }
+  try {
+    const saltRound = await bcrypt.genSalt(10);
+    user.password = await bcrypt.hash(user.password, saltRound);
+    return next();
+  } catch (error) {
+    return next(error);
   }
 });
 
@@ -52,7 +50,7 @@ userSchema.methods.generateToken = async function () {
       process.env.SECRET_KEY,
       {
         expiresIn: "30d",
-      }
+      },
     );
   } catch (error) {
     console.log(error);

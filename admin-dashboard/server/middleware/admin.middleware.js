@@ -1,14 +1,20 @@
 const adminMiddleWare = async (req, res, next) => {
   try {
-    const adminRole = req.user.isAdmin;
-    if (!adminRole) {
+    if (!req.user) {
+      return res
+        .status(401)
+        .json({ message: "Unauthorized, User not authenticated" });
+    }
+
+    if (!req.user.isAdmin) {
       return res
         .status(403)
         .json({ message: "Access Denied, User is not an admin." });
     }
-    next();
+
+    return next();
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 
