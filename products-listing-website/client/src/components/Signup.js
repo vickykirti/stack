@@ -43,7 +43,7 @@ const Signup = () => {
         value={email}
         type="text"
         onChange={(e) => setEmail(e.target.value)}
-        placeholder="Enter UserName"
+        placeholder="Enter Email"
       />
       <input
         className="inputbox"

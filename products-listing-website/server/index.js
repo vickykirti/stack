@@ -1,11 +1,11 @@
+require("dotenv").config();
+require("./db/config.js");
 const express = require("express");
 const app = express();
 const cors = require("cors");
-require("./db/config");
 const User = require("./db/User");
 const Product = require("./db/Product");
 const Jwt = require("jsonwebtoken");
-const Jwtkey = "ecommerce";
 
 app.use(express.json());
 app.use(cors());
@@ -17,12 +17,17 @@ app.post("/register", async (req, res) => {
   result = result.toObject();
   delete result.password;
 
-  Jwt.sign({ result }, Jwtkey, { expiresIn: "2h" }, (err, token) => {
-    if (err) {
-      res.send({ result: "JWT auth not found" });
-    }
-    res.send({ result, auth: token });
-  });
+  Jwt.sign(
+    { user },
+    process.env.SECRET_KEY,
+    { expiresIn: "2h" },
+    (err, token) => {
+      if (err) {
+        return res.send({ result: "JWT auth not found" }); // Stops here if there is an error
+      }
+      res.send({ user, auth: token }); // Only runs when there is NO error
+    },
+  );
 });
 
 app.post("/login", async (req, res) => {
@@ -30,12 +35,17 @@ app.post("/login", async (req, res) => {
   if (req.body.password && req.body.email) {
     let user = await User.findOne(req.body).select("-password");
     if (user) {
-      Jwt.sign({ user }, Jwtkey, { expiresIn: "2h" }, (err, token) => {
-        if (err) {
-          res.send({ result: "JWT auth not found" });
-        }
-        res.send({ user, auth: token });
-      });
+      Jwt.sign(
+        { user },
+        process.env.SECRET_KEY,
+        { expiresIn: "2h" },
+        (err, token) => {
+          if (err) {
+            return res.send({ result: "JWT auth not found" }); // Stops here if there is an error
+          }
+          res.send({ user, auth: token }); // Only runs when there is NO error
+        },
+      );
     } else {
       res.send({ result: "Not Found" });
     }
@@ -53,11 +63,7 @@ app.post("/add-product", verifyToken, async (req, res) => {
 
 app.get("/products", verifyToken, async (req, res) => {
   let products = await Product.find();
-  if (products.length > 0) {
-    res.send(products);
-  } else {
-    res.send({ result: "Products Not Found" });
-  }
+  res.send(products);
 });
 
 app.delete("/product/:id", verifyToken, async (req, res) => {
@@ -77,7 +83,7 @@ app.get("/product/:id", verifyToken, async (req, res) => {
 app.put("/product/:id", verifyToken, async (req, res) => {
   const result = await Product.updateOne(
     { _id: req.params.id },
-    { $set: req.body }
+    { $set: req.body },
   );
   if (result) {
     res.send(result);
@@ -102,7 +108,7 @@ function verifyToken(req, res, next) {
   if (token) {
     token = token.split(" ")[1];
     console.log("middleware called", token);
-    Jwt.verify(token, Jwtkey, (err, valid) => {
+    Jwt.verify(token, process.env.SECRET_KEY, (err, valid) => {
       if (err) {
         res
           .status(401)
@@ -116,6 +122,6 @@ function verifyToken(req, res, next) {
   }
 }
 
-app.listen(5000, () => {
-  console.log("Server Up")
+app.listen(process.env.PORT, () => {
+  console.log("Server Up");
 });

@@ -15,7 +15,11 @@ const ProductList = () => {
       },
     });
     result = await result.json();
-    setProducts(result);
+    if (Array.isArray(result)) {
+      setProducts(result);
+    } else {
+      setProducts([]);
+    }
   };
 
   const deleteProduct = async (e, id) => {
@@ -44,8 +48,10 @@ const ProductList = () => {
         },
       });
       result = await result.json();
-      if (result) {
+      if (Array.isArray(result)) {
         setProducts(result);
+      } else {
+        setProducts([]);
       }
     } else {
       getProducts();

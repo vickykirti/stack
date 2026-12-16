@@ -1,14 +1,15 @@
-Instructions:
+## Create .env file with three variables:
 
-git clone "" ->
-cd "choose the project name"
+```bash
+PORT,
+DATABASE_URI,
+SECRET_KEY
+```
 
-cd server ->
-npm i ->
-npm start
+## Instructions:
 
-cd client ->
-npm i ->
-npm start
+```bash
+cd server -> npm i -> npm start
 
-This project uses MongoDB Compass as the database management system.
+cd client -> npm i -> npm run start
+```
